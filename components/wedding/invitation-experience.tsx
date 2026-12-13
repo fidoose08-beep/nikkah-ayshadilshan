@@ -7,7 +7,6 @@ import { Cover } from './cover'
 import { InvitationCard } from './invitation-card'
 import { MusicToggle } from './music-toggle'
 import { DiamondDivider } from './ornaments'
-import { RsvpForm } from './rsvp-form'
 
 type Stage = 'cover' | 'opening' | 'card'
 
@@ -54,7 +53,19 @@ export function InvitationExperience() {
                 Your presence and duas would be the greatest gift. Please let us know if you can join us.
               </p>
             </div>
-            <RsvpForm />
+            <figure className="flex flex-col items-center gap-4 text-center">
+              <blockquote className="flex flex-col items-center gap-4">
+                <p lang="ar" dir="rtl" className="font-arabic text-2xl leading-loose text-primary md:text-3xl">
+                  وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً
+                </p>
+                <p className="text-lg italic leading-relaxed text-foreground/80 text-pretty">
+                  {
+                    '"And of His signs is that He created for you from yourselves mates that you may find tranquillity in them; and He placed between you affection and mercy."'
+                  }
+                </p>
+              </blockquote>
+              <figcaption className="text-xs uppercase tracking-[0.3em] text-gold">Surah Ar-Rum 30:21</figcaption>
+            </figure>
           </section>
           <footer className="flex flex-col items-center gap-1 pb-16 text-center">
             <p className="font-script text-4xl text-primary">Dilshan &amp; Aysha Sherin</p>
