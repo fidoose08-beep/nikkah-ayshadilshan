@@ -1,0 +1,72 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { useAmbientMusic } from '@/hooks/use-ambient-music'
+import { Backdrop } from './backdrop'
+import { Cover } from './cover'
+import { InvitationCard } from './invitation-card'
+import { MusicToggle } from './music-toggle'
+import { DiamondDivider } from './ornaments'
+import { RsvpForm } from './rsvp-form'
+
+type Stage = 'cover' | 'opening' | 'card'
+
+export function InvitationExperience() {
+  const [stage, setStage] = useState<Stage>('cover')
+  const music = useAmbientMusic()
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (stage !== 'opening') return
+    const timer = window.setTimeout(() => {
+      window.scrollTo({ top: 0 })
+      setStage('card')
+    }, 850)
+    return () => window.clearTimeout(timer)
+  }, [stage])
+
+  useEffect(() => {
+    if (stage === 'card') headingRef.current?.focus({ preventScroll: true })
+  }, [stage])
+
+  const openInvitation = () => {
+    void music.start()
+    setStage('opening')
+  }
+
+  return (
+    <>
+      <Backdrop />
+      {stage === 'card' ? (
+        <main className="relative z-10 flex flex-col items-center gap-10 px-4 py-16 md:py-24">
+          <InvitationCard headingRef={headingRef} />
+          <section
+            id="rsvp"
+            aria-labelledby="rsvp-title"
+            className="card-enter flex w-full max-w-xl flex-col items-center gap-6 rounded-3xl border border-gold/40 bg-card/70 px-6 py-12 shadow-xl shadow-primary/5 backdrop-blur-md [animation-delay:200ms] md:px-12"
+          >
+            <div className="flex flex-col items-center gap-3 text-center">
+              <h2 id="rsvp-title" className="font-script text-5xl text-primary">
+                Kindly Respond
+              </h2>
+              <DiamondDivider />
+              <p className="leading-relaxed text-muted-foreground text-pretty">
+                Your presence and duas would be the greatest gift. Please let us know if you can join us.
+              </p>
+            </div>
+            <RsvpForm />
+          </section>
+          <footer className="flex flex-col items-center gap-1 pb-16 text-center">
+            <p className="font-script text-4xl text-primary">Dilshan &amp; Aysha Sherin</p>
+            <p className="text-sm tracking-[0.3em] text-gold">31 . 12 . 2026</p>
+          </footer>
+        </main>
+      ) : (
+        <main className="relative z-10">
+          <Cover leaving={stage === 'opening'} onOpen={openInvitation} />
+        </main>
+      )}
+      <MusicToggle playing={music.playing} onToggle={music.toggle} />
+    </>
+  )
+}

@@ -3,12 +3,11 @@
 export type RsvpState = {
   status: 'idle' | 'success' | 'error'
   message: string
-  errors?: Partial<Record<'name' | 'email' | 'attending' | 'guests' | 'events' | 'note', string>>
+  errors?: Partial<Record<'name' | 'email' | 'attending' | 'guests' | 'note', string>>
   name?: string
   attending?: boolean
 }
 
-const EVENTS = ['nikkah', 'walima'] as const
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export async function submitRsvp(_prev: RsvpState, formData: FormData): Promise<RsvpState> {
@@ -17,10 +16,6 @@ export async function submitRsvp(_prev: RsvpState, formData: FormData): Promise<
   const attendingRaw = String(formData.get('attending') ?? '')
   const guestsRaw = String(formData.get('guests') ?? '1')
   const note = String(formData.get('note') ?? '').trim()
-  const events = formData
-    .getAll('events')
-    .map(String)
-    .filter((e): e is (typeof EVENTS)[number] => (EVENTS as readonly string[]).includes(e))
 
   const errors: RsvpState['errors'] = {}
 
@@ -30,9 +25,8 @@ export async function submitRsvp(_prev: RsvpState, formData: FormData): Promise<
 
   const attending = attendingRaw === 'yes'
   const guests = Number(guestsRaw)
-  if (attending) {
-    if (!Number.isInteger(guests) || guests < 1 || guests > 6) errors.guests = 'Party size must be between 1 and 6.'
-    if (events.length === 0) errors.events = 'Select at least one event.'
+  if (attending && (!Number.isInteger(guests) || guests < 1 || guests > 6)) {
+    errors.guests = 'Party size must be between 1 and 6.'
   }
   if (note.length > 500) errors.note = 'Please keep your message under 500 characters.'
 
