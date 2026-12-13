@@ -82,6 +82,11 @@
   background-position: center;
 }
 
+.floral-fade {
+  mask-image: radial-gradient(circle at top left, #000 38%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle at top left, #000 38%, transparent 68%);
+}
+
 @keyframes petal-fall {
   0% {
     transform: translate3d(0, -12vh, 0) rotate(0deg);

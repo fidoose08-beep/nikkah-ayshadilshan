@@ -18,14 +18,14 @@ export function Backdrop() {
         width={1024}
         height={1024}
         priority
-        className="absolute -top-4 -left-4 w-[62vw] max-w-[440px] mix-blend-multiply"
+        className="absolute -top-4 -left-4 w-[62vw] max-w-[440px] mix-blend-multiply floral-fade"
       />
       <Image
         src="/images/floral-corner.png"
         alt=""
         width={1024}
         height={1024}
-        className="absolute -right-4 -bottom-4 w-[62vw] max-w-[440px] rotate-180 mix-blend-multiply"
+        className="absolute -right-4 -bottom-4 w-[62vw] max-w-[440px] rotate-180 mix-blend-multiply floral-fade"
       />
       {PETALS.map((petal, i) => (
         <span
