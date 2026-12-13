@@ -13,9 +13,9 @@ const greatVibes = Great_Vibes({ subsets: ['latin'], weight: '400', variable: '-
 const amiri = Amiri({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-amiri' })
 
 export const metadata: Metadata = {
-  title: 'Dilshan & Aysha Sherin — Nikkah Invitation',
+  title: 'Aysha Sherin & Dilshan — Nikkah Invitation',
   description:
-    'You are invited to the Nikkah & wedding of Dilshan and Aysha Sherin on Thursday, 31 December 2026 (21 Rajab 1448 AH) at M.S. Aboo Haji Hall, Kundungal.',
+    'You are invited to the Nikkah ceremony of Aysha Sherin and Dilshan on Thursday, 31 December 2026 (21 Rajab 1448 AH) at M.S. Aboo Haji Hall, Kundungal.',
   generator: 'v0.app',
   icons: {
     icon: [

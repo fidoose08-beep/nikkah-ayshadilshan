@@ -26,15 +26,15 @@ export function InvitationCard({ headingRef }: { headingRef: React.Ref<HTMLHeadi
       </header>
 
       <div className="flex flex-col items-center gap-4">
-        <p className="text-xl italic text-muted-foreground">You are invited to the Nikkah &amp; wedding of</p>
+        <p className="text-xl italic text-muted-foreground">You are invited to the Nikkah ceremony of</p>
         <h1
           ref={headingRef}
           tabIndex={-1}
           className="flex flex-col items-center gap-1 text-4xl font-bold tracking-[0.15em] text-primary focus:outline-none md:text-5xl"
         >
-          <span>DILSHAN</span>
-          <span className="font-script text-4xl font-normal tracking-normal text-gold">&amp;</span>
           <span>AYSHA SHERIN</span>
+          <span className="font-script text-4xl font-normal tracking-normal text-gold">&amp;</span>
+          <span>DILSHAN</span>
         </h1>
       </div>
 

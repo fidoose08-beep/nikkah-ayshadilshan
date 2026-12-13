@@ -53,6 +53,10 @@ export function InvitationExperience() {
                 Your presence and duas would be the greatest gift. Please let us know if you can join us.
               </p>
             </div>
+            <p className="max-w-md text-center font-script text-3xl leading-snug text-gold text-balance">
+              Two hearts, one faith, and a lifetime of barakah. Welcome to the beginning of our forever.
+            </p>
+            <DiamondDivider />
             <figure className="flex flex-col items-center gap-4 text-center">
               <blockquote className="flex flex-col items-center gap-4">
                 <p lang="ar" dir="rtl" className="font-arabic text-2xl leading-loose text-primary md:text-3xl">
@@ -68,7 +72,7 @@ export function InvitationExperience() {
             </figure>
           </section>
           <footer className="flex flex-col items-center gap-1 pb-16 text-center">
-            <p className="font-script text-4xl text-primary">Dilshan &amp; Aysha Sherin</p>
+            <p className="font-script text-4xl text-primary">Aysha Sherin &amp; Dilshan</p>
             <p className="text-sm tracking-[0.3em] text-gold">31 . 12 . 2026</p>
           </footer>
         </main>

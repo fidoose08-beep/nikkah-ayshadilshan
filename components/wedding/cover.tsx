@@ -11,15 +11,15 @@ export function Cover({ leaving, onOpen }: { leaving: boolean; onOpen: () => voi
       )}
     >
       <p className="rise text-sm font-semibold tracking-[0.5em] text-gold">BISMILLAH</p>
-      <p className="rise text-base tracking-[0.35em] text-foreground/80 [animation-delay:150ms]">THE WEDDING OF</p>
+      <p className="rise text-base tracking-[0.35em] text-foreground/80 [animation-delay:150ms]">THE NIKKAH CEREMONY OF</p>
       <DiamondDivider className="rise [animation-delay:250ms]" />
       <h1
         id="cover-names"
         className="rise flex flex-col items-center font-script text-6xl leading-tight text-primary text-balance [animation-delay:350ms] md:text-8xl"
       >
-        <span>Dilshan</span>
-        <span className="text-4xl text-gold md:text-5xl">&amp;</span>
-        <span>Aysha Sherin</span>
+            <span>Aysha Sherin</span>
+            <span className="text-4xl text-gold md:text-5xl">&amp;</span>
+            <span>Dilshan</span>
       </h1>
       <DiamondDivider className="rise [animation-delay:450ms]" />
       <div className="rise flex flex-col items-center gap-1 [animation-delay:550ms]">
