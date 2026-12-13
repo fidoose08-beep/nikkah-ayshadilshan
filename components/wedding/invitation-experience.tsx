@@ -41,21 +41,13 @@ export function InvitationExperience() {
           <InvitationCard headingRef={headingRef} />
           <section
             id="rsvp"
-            aria-labelledby="rsvp-title"
+            aria-label="Welcome message"
             className="card-enter flex w-full max-w-xl flex-col items-center gap-6 rounded-3xl border border-gold/40 bg-card/70 px-6 py-12 shadow-xl shadow-primary/5 backdrop-blur-md [animation-delay:200ms] md:px-12"
           >
-            <div className="flex flex-col items-center gap-3 text-center">
-              <h2 id="rsvp-title" className="font-script text-5xl text-primary">
-                Kindly Respond
-              </h2>
-              <DiamondDivider />
-              <p className="leading-relaxed text-muted-foreground text-pretty">
-                Your presence and duas would be the greatest gift. Please let us know if you can join us.
-              </p>
+            <div className="flex max-w-md flex-col items-center gap-3 text-center font-script text-3xl leading-snug text-gold text-balance">
+              <p>Your presence and duas would be the greatest gift.</p>
+              <p>Two hearts, one faith, and a lifetime of barakah. Welcome to the beginning of our forever.</p>
             </div>
-            <p className="max-w-md text-center font-script text-3xl leading-snug text-gold text-balance">
-              Two hearts, one faith, and a lifetime of barakah. Welcome to the beginning of our forever.
-            </p>
             <DiamondDivider />
             <figure className="flex flex-col items-center gap-4 text-center">
               <blockquote className="flex flex-col items-center gap-4">
