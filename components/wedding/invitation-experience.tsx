@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAmbientMusic } from '@/hooks/use-ambient-music'
 import { Backdrop } from './backdrop'
+import { Countdown } from './countdown'
 import { Cover } from './cover'
 import { InvitationCard } from './invitation-card'
 import { MusicToggle } from './music-toggle'
@@ -39,6 +40,7 @@ export function InvitationExperience() {
       {stage === 'card' ? (
         <main className="relative z-10 flex flex-col items-center gap-10 px-4 py-16 md:py-24">
           <InvitationCard headingRef={headingRef} />
+          <Countdown />
           <section
             id="rsvp"
             aria-label="Welcome message"
