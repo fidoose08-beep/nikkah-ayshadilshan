@@ -1,15 +1,21 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Marcellus, Jost } from 'next/font/google'
+import { Amiri, Cormorant_Garamond, Great_Vibes } from 'next/font/google'
 import './globals.css'
 
-const marcellus = Marcellus({ subsets: ['latin'], weight: '400', variable: '--font-marcellus' })
-const jost = Jost({ subsets: ['latin'], variable: '--font-jost' })
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+})
+const greatVibes = Great_Vibes({ subsets: ['latin'], weight: '400', variable: '--font-great-vibes' })
+const amiri = Amiri({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-amiri' })
 
 export const metadata: Metadata = {
-  title: 'Aisha & Yusuf — Nikkah Invitation',
+  title: 'Aysha Sherin & Dilshan — Nikkah Invitation',
   description:
-    'You are warmly invited to the Nikkah and Walima of Aisha & Yusuf on Saturday, 15 May 2027. Kindly RSVP by 15 April.',
+    'You are invited to the Nikkah ceremony of Aysha Sherin and Dilshan on Thursday, 31 December 2026 (21 Rajab 1448 AH) at M.S. Aboo Haji Hall, Kundungal.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -22,7 +28,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#123f3a',
+  themeColor: '#f8f2e8',
 }
 
 export default function RootLayout({
@@ -31,8 +37,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${marcellus.variable} ${jost.variable} bg-background`}>
-      <body className="font-sans antialiased">
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${greatVibes.variable} ${amiri.variable} bg-background`}
+    >
+      <body className="font-serif text-lg antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

@@ -26,8 +26,8 @@ export function RsvpForm() {
 
   if (state.status === 'success') {
     return (
-      <div role="status" className="arch flex flex-col items-center gap-4 border border-gold/60 bg-card px-8 pt-20 pb-12 text-center">
-        <p className="font-serif text-4xl">{state.attending ? 'JazakAllahu khayran' : 'Thank you'}</p>
+      <div role="status" className="flex w-full flex-col items-center gap-4 rounded-t-full rounded-b-2xl border border-gold/60 bg-card/60 px-8 pt-20 pb-12 text-center">
+        <p className="font-script text-5xl text-primary">{state.attending ? 'JazakAllahu khayran' : 'Thank you'}</p>
         <p className="text-lg">{state.name},</p>
         <p className="max-w-sm leading-relaxed text-muted-foreground text-pretty">{state.message}</p>
       </div>
@@ -35,7 +35,7 @@ export function RsvpForm() {
   }
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-6 rounded-lg border border-border bg-card p-6 md:p-10">
+    <form action={formAction} noValidate className="flex w-full flex-col gap-6">
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <label htmlFor="name" className="text-sm font-medium">
@@ -102,20 +102,7 @@ export function RsvpForm() {
       </fieldset>
 
       {attending === 'yes' && (
-        <div className="grid gap-6 sm:grid-cols-2">
-          <fieldset className="flex flex-col gap-3" aria-describedby={errors.events ? 'events-error' : undefined}>
-            <legend className="mb-1 text-sm font-medium">Attending</legend>
-            {[
-              { value: 'nikkah', label: 'Nikkah · 1:00 PM' },
-              { value: 'walima', label: 'Walima · 6:30 PM' },
-            ].map((event) => (
-              <label key={event.value} className="flex cursor-pointer items-center gap-3">
-                <input type="checkbox" name="events" value={event.value} defaultChecked className="size-4 accent-gold" />
-                {event.label}
-              </label>
-            ))}
-            <FieldError id="events-error" message={errors.events} />
-          </fieldset>
+        <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             <label htmlFor="guests" className="text-sm font-medium">
               Number in your party
