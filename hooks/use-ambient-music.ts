@@ -2,66 +2,151 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-const PROGRESSION = [
-  [62, 66, 69, 73],
-  [59, 62, 66, 69],
-  [55, 59, 62, 66],
-  [57, 61, 64, 67],
+const BEAT_SECONDS = 60 / 70
+const STEP_SECONDS = BEAT_SECONDS / 2
+const LOOKAHEAD_SECONDS = 0.5
+const MASTER_VOLUME = 0.8
+
+// Maqam Hijaz on D: D Eb F# G A Bb C D. Each entry is [midi note or null for rest, beats].
+const MELODY: [number | null, number][] = [
+  [62, 1], [66, 1], [67, 1], [69, 1],
+  [70, 1.5], [69, 0.5], [67, 1], [69, 1],
+  [66, 1], [67, 0.5], [66, 0.5], [63, 1], [62, 1],
+  [62, 3], [null, 1],
+  [69, 1], [70, 1], [72, 1], [74, 1],
+  [72, 1.5], [70, 0.5], [69, 2],
+  [67, 1], [66, 1], [67, 0.5], [66, 0.5], [63, 1],
+  [62, 3], [null, 1],
 ]
-const ARPEGGIO = [0, 1, 2, 3, 2, 1, 2, 3]
-const STEP_SECONDS = 0.5
-const LOOKAHEAD_SECONDS = 0.4
-const MASTER_VOLUME = 0.7
+
+const MELODY_SLOTS = (() => {
+  const slots = new Map<number, { midi: number; beats: number }>()
+  let cursor = 0
+  for (const [midi, beats] of MELODY) {
+    if (midi !== null) slots.set(cursor, { midi, beats })
+    cursor += beats * 2
+  }
+  return { slots, length: cursor }
+})()
+
+// One bar of daf in eighth notes: D = low "dum", T = bright "tak".
+const DAF_PATTERN = ['D', null, 'T', null, 'D', 'T', null, 'T'] as const
+const STEPS_PER_BAR = DAF_PATTERN.length
 
 const midiToFreq = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
 
-type Graph = { ctx: AudioContext; master: GainNode; bus: AudioNode }
-
-function playTone(
-  { ctx, bus }: Graph,
-  freq: number,
-  start: number,
-  duration: number,
-  peak: number,
-  attack: number,
-  type: OscillatorType,
-) {
-  const osc = ctx.createOscillator()
-  const gain = ctx.createGain()
-  osc.type = type
-  osc.frequency.value = freq
-  gain.gain.setValueAtTime(0.0001, start)
-  gain.gain.exponentialRampToValueAtTime(peak, start + attack)
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
-  osc.connect(gain).connect(bus)
-  osc.start(start)
-  osc.stop(start + duration + 0.05)
-}
+type Graph = { ctx: AudioContext; master: GainNode; noise: AudioBuffer }
 
 function createGraph(): Graph {
   const ctx = new AudioContext()
   const master = ctx.createGain()
   master.gain.value = 0
-  const tone = ctx.createBiquadFilter()
-  tone.type = 'lowpass'
-  tone.frequency.value = 2600
 
   const echo = ctx.createDelay()
-  echo.delayTime.value = 0.38
+  echo.delayTime.value = 0.33
   const feedback = ctx.createGain()
-  feedback.gain.value = 0.35
+  feedback.gain.value = 0.28
   const wet = ctx.createGain()
-  wet.gain.value = 0.35
+  wet.gain.value = 0.3
 
-  master.connect(tone).connect(ctx.destination)
+  master.connect(ctx.destination)
   master.connect(echo)
   echo.connect(feedback).connect(echo)
-  echo.connect(wet).connect(tone)
+  echo.connect(wet).connect(ctx.destination)
 
-  return { ctx, master, bus: master }
+  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+  const data = noise.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+
+  return { ctx, master, noise }
 }
 
-/** A gentle music-box and pad loop synthesised in the browser, so no audio file is needed. */
+function envelope(ctx: AudioContext, start: number, attack: number, duration: number, peak: number) {
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(0.0001, start)
+  gain.gain.exponentialRampToValueAtTime(peak, start + attack)
+  gain.gain.setValueAtTime(peak, start + Math.max(attack, duration - 0.25))
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+  return gain
+}
+
+/** A soft hummed voice: two detuned saws through a warm filter with a gentle, delayed vibrato. */
+function playVoice({ ctx, master }: Graph, midi: number, start: number, duration: number) {
+  const freq = midiToFreq(midi)
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 1100
+  filter.Q.value = 0.8
+  const gain = envelope(ctx, start, 0.12, duration, 0.035)
+
+  const vibrato = ctx.createOscillator()
+  vibrato.frequency.value = 5.2
+  const vibratoDepth = ctx.createGain()
+  vibratoDepth.gain.setValueAtTime(0, start)
+  vibratoDepth.gain.linearRampToValueAtTime(freq * 0.007, start + Math.min(0.6, duration))
+  vibrato.connect(vibratoDepth)
+
+  for (const detune of [-6, 6]) {
+    const osc = ctx.createOscillator()
+    osc.type = 'sawtooth'
+    osc.frequency.value = freq
+    osc.detune.value = detune
+    vibratoDepth.connect(osc.frequency)
+    osc.connect(filter)
+    osc.start(start)
+    osc.stop(start + duration + 0.05)
+  }
+  vibrato.start(start)
+  vibrato.stop(start + duration + 0.05)
+  filter.connect(gain).connect(master)
+}
+
+function playDrone({ ctx, master }: Graph, start: number, duration: number) {
+  for (const midi of [38, 45]) {
+    const osc = ctx.createOscillator()
+    osc.type = 'sine'
+    osc.frequency.value = midiToFreq(midi)
+    const gain = envelope(ctx, start, 0.9, duration, 0.05)
+    osc.connect(gain).connect(master)
+    osc.start(start)
+    osc.stop(start + duration + 0.05)
+  }
+}
+
+function playDaf({ ctx, master, noise }: Graph, stroke: 'D' | 'T', start: number) {
+  const source = ctx.createBufferSource()
+  source.buffer = noise
+  const filter = ctx.createBiquadFilter()
+  const gain = ctx.createGain()
+
+  if (stroke === 'D') {
+    const body = ctx.createOscillator()
+    const bodyGain = ctx.createGain()
+    body.frequency.setValueAtTime(120, start)
+    body.frequency.exponentialRampToValueAtTime(65, start + 0.18)
+    bodyGain.gain.setValueAtTime(0.22, start)
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.4)
+    body.connect(bodyGain).connect(master)
+    body.start(start)
+    body.stop(start + 0.45)
+
+    filter.type = 'lowpass'
+    filter.frequency.value = 400
+    gain.gain.setValueAtTime(0.08, start)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2)
+  } else {
+    filter.type = 'bandpass'
+    filter.frequency.value = 2600
+    filter.Q.value = 0.9
+    gain.gain.setValueAtTime(0.07, start)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.08)
+  }
+
+  source.connect(filter).connect(gain).connect(master)
+  source.start(start, Math.random() * 0.5, 0.45)
+}
+
+/** A gentle nasheed-style loop (hummed voice, daf and drone) synthesised in the browser, so no audio file is needed. */
 export function useAmbientMusic() {
   const graphRef = useRef<Graph | null>(null)
   const timerRef = useRef<number | null>(null)
@@ -76,14 +161,15 @@ export function useAmbientMusic() {
     while (nextTimeRef.current < graph.ctx.currentTime + LOOKAHEAD_SECONDS) {
       const step = stepRef.current
       const time = nextTimeRef.current
-      const chord = PROGRESSION[Math.floor(step / ARPEGGIO.length) % PROGRESSION.length]
-      const position = step % ARPEGGIO.length
+      const slot = step % MELODY_SLOTS.length
 
-      if (position === 0) {
-        playTone(graph, midiToFreq(chord[0] - 24), time, 4.2, 0.09, 0.6, 'sine')
-        chord.forEach((note) => playTone(graph, midiToFreq(note - 12), time, 4.4, 0.025, 1.2, 'triangle'))
-      }
-      playTone(graph, midiToFreq(chord[ARPEGGIO[position]] + 12), time, 1.6, 0.06, 0.01, 'sine')
+      if (step % STEPS_PER_BAR === 0) playDrone(graph, time, STEPS_PER_BAR * STEP_SECONDS + 0.6)
+
+      const note = MELODY_SLOTS.slots.get(slot)
+      if (note) playVoice(graph, note.midi, time, note.beats * BEAT_SECONDS * 1.02)
+
+      const stroke = DAF_PATTERN[step % STEPS_PER_BAR]
+      if (stroke) playDaf(graph, stroke, time)
 
       nextTimeRef.current += STEP_SECONDS
       stepRef.current += 1
