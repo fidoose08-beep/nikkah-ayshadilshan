@@ -6,7 +6,7 @@ const AUDIO_SRC = '/nikkah-song.mp3.mpeg'
 
 export function useAmbientMusic() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(true)
 
   useEffect(() => {
     const audio = new Audio(AUDIO_SRC)
